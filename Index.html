@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Chat</title>
+
+<style>
+body {
+    margin:0;
+    font-family: Arial;
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+}
+
+/* Center message */
+#welcome {
+    flex:1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:30px;
+    color:gray;
+}
+
+/* Chat area */
+#chat {
+    padding:10px;
+    overflow-y:auto;
+    flex:1;
+}
+
+/* Bottom input bar */
+#inputArea {
+    display:flex;
+    padding:10px;
+    border-top:1px solid #ccc;
+}
+
+input {
+    flex:1;
+    padding:10px;
+    font-size:16px;
+}
+
+button {
+    padding:10px;
+}
+</style>
+
+</head>
+<body>
+
+<div id="welcome">Hello User 👋</div>
+
+<div id="chat"></div>
+
+<div id="inputArea">
+    <input id="userInput" placeholder="Ask anything...">
+    <button onclick="send()">Send</button>
+</div>
+
+<script>
+async function send() {
+    let inputBox = document.getElementById("userInput");
+    let message = inputBox.value;
+
+    if(message.trim() === "") return;
+
+    let chat = document.getElementById("chat");
+
+    // remove welcome text after first message
+    document.getElementById("welcome").style.display = "none";
+
+    chat.innerHTML += "<p><b>You:</b> " + message + "</p>";
+
+    let res = await fetch("/improve", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({code: message})
+    });
+
+    let data = await res.json();
+
+    chat.innerHTML += "<p><b>AI:</b> " + data.result + "</p>";
+
+    inputBox.value = "";
+    chat.scrollTop = chat.scrollHeight;
+}
+</script>
+
+</body>
+</html>
